@@ -169,7 +169,7 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix '.localdebug'
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
         }
         release {
             applicationIdSuffix '.friends'

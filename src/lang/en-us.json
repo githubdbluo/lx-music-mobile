@@ -535,6 +535,8 @@
   "setting_other_cache_clear_success_tip": "Cache cleanup complete",
   "setting_other_cache_getting": "Cache being counted...",
   "setting_other_cache_size": "The app has used cache size: ",
+  "setting_other_cache_player_size": "Player audio cache: ",
+  "setting_other_cache_app_size": "Images and other cache: ",
   "setting_other_dislike_list_show_btn": "Edit Rules",
   "setting_other_log": "Error log (When abnormal operation occurs)",
   "setting_other_log_btn_clean": "Clear",

@@ -17,7 +17,7 @@ import Text from '@/components/common/Text'
 export default memo(() => {
   const t = useI18n()
   const [cleaning, setCleaning] = useState(false)
-  const [cacheSize, setCacheSize] = useState<string | null>(null)
+  const [cacheSize, setCacheSize] = useState<{ total: number, app: number, player: number } | null>(null)
   const [metaInfo, setMetaInfo] = useState<{
     otherSourceKeys: string[]
     lyricKeys: string[]
@@ -25,8 +25,7 @@ export default memo(() => {
 
   const handleGetSize = useCallback(() => {
     void Promise.all([getAppCacheSize(), getCacheSize()]).then(([size, size2]) => {
-      const count = size + size2
-      setCacheSize(sizeFormate(count))
+      setCacheSize({ total: size + size2, app: size, player: size2 })
     })
     void getMetaCache().then(info => {
       setMetaInfo(info)
@@ -83,7 +82,12 @@ export default memo(() => {
     <Section title={t('setting_clean_cache')}>
       <SubTitle title={t('setting_clean_cache_all')}>
         <View style={styles.cacheSize}>
-          <Text>{cacheSize == null ? t('setting_other_cache_getting') : t('setting_other_cache_size') + cacheSize}</Text>
+          <Text>{cacheSize == null ? t('setting_other_cache_getting') : t('setting_other_cache_size') + sizeFormate(cacheSize.total)}</Text>
+          {cacheSize && (
+            <Text size={12} color="#888">
+              {t('setting_other_cache_player_size') + sizeFormate(cacheSize.player)} · {t('setting_other_cache_app_size') + sizeFormate(cacheSize.app)}
+            </Text>
+          )}
         </View>
         <View style={styles.btnRow}>
           <Button disabled={cleaning} onPress={handleCleanAll}>{t('setting_other_cache_clear_btn')}</Button>

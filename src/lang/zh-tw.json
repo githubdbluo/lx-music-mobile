@@ -535,6 +535,8 @@
   "setting_other_cache_clear_success_tip": "快取清理完成",
   "setting_other_cache_getting": "統計快取中...",
   "setting_other_cache_size": "目前已用快取大小：",
+  "setting_other_cache_player_size": "播放器音訊快取：",
+  "setting_other_cache_app_size": "圖片及其他快取：",
   "setting_other_dislike_list_show_btn": "編輯規則",
   "setting_other_log": "錯誤日誌（執行發生異常時的日誌）",
   "setting_other_log_btn_clean": "清空",

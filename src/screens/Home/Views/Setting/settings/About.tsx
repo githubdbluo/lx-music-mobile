@@ -20,26 +20,24 @@ import { checkUpdate } from '@/core/version'
 export default memo(() => {
   const theme = useTheme()
   const t = useI18n()
+  const repository = 'https://github.com/githubdbluo/lx-music-mobile'
   const openHomePage = () => {
-    void openUrl('https://github.com/lyswhut/lx-music-mobile#readme')
+    void openUrl(repository + '#readme')
   }
   const openIssuePage = () => {
-    void openUrl('https://github.com/lyswhut/lx-music-mobile/issues?q=is%3Aissue+')
+    void openUrl(repository + '/issues')
   }
   const openGHReleasePage = () => {
-    void openUrl('https://github.com/lyswhut/lx-music-mobile/releases')
+    void openUrl(repository + '/releases')
   }
   const openFAQPage = () => {
-    void openUrl('https://lyswhut.github.io/lx-music-doc/mobile/faq')
+    void openUrl(repository + '#readme')
   }
-  // const openIssuesPage = () => {
-  //   openUrl('https://github.com/lyswhut/lx-music-mobile/issues')
-  // }
   const openPactModal = () => {
     showPactModal()
   }
   const openPartPage = () => {
-    void openUrl('https://github.com/lyswhut/lx-music-mobile#%E9%A1%B9%E7%9B%AE%E5%8D%8F%E8%AE%AE')
+    void openUrl(repository + '/blob/integration/android-polish/LICENSE')
   }
 
   // const goToQQGroup = () => {
@@ -66,7 +64,7 @@ export default memo(() => {
       <View style={styles.part}>
         <Text style={styles.text} >本软件完全免费，代码已开源。开源地址：</Text>
         <TouchableOpacity onPress={openHomePage}>
-          <Text style={textLinkStyle}>https://github.com/lyswhut/lx-music-mobile</Text>
+          <Text style={textLinkStyle}>{repository}</Text>
         </TouchableOpacity>
       </View>
       <View style={styles.part}>
@@ -86,7 +84,7 @@ export default memo(() => {
       <View style={styles.part}>
         <Text style={styles.text} >软件的常见问题可转至：</Text>
         <TouchableOpacity onPress={openFAQPage}>
-          <Text style={textLinkStyle}>移动版常见问题</Text>
+          <Text style={textLinkStyle}>项目说明</Text>
         </TouchableOpacity>
       </View>
       <View style={styles.part}>
@@ -121,7 +119,7 @@ export default memo(() => {
       </View>
       <View style={styles.part}>
         <Text style={styles.text}>By: </Text>
-        <Text style={styles.text}>落雪无痕</Text>
+        <Text style={styles.text}>githubdbluo</Text>
       </View>
     </Section>
   )

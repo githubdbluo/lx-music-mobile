@@ -13,6 +13,7 @@ import Player from './settings/Player'
 import LyricDesktop from './settings/LyricDesktop'
 import Search from './settings/Search'
 import List from './settings/List'
+import Backup from './settings/Backup'
 import CleanCache from './settings/CleanCache'
 import Log from './settings/Log'
 import Version from './settings/Version'
@@ -66,6 +67,7 @@ export default () => {
         <LyricDesktop />
         <Search />
         <List />
+        <Backup />
         <CleanCache />
         <Log />
         <Version />
