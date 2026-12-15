@@ -10,21 +10,12 @@ export default {
   page: 0,
   allPage: 1,
   musicSearch(str, page, limit) {
-    // const searchRequest = eapiRequest('/api/cloudsearch/pc', {
-    //   s: str,
-    //   type: 1, // 1: 单曲, 10: 专辑, 100: 歌手, 1000: 歌单, 1002: 用户, 1004: MV, 1006: 歌词, 1009: 电台, 1014: 视频
-    //   limit,
-    //   total: page == 1,
-    //   offset: limit * (page - 1),
-    // })
-    const searchRequest = eapiRequest('/api/search/song/list/page', {
-      keyword: str,
-      needCorrect: '1',
-      channel: 'typing',
-      offset: limit * (page - 1),
-      scene: 'normal',
-      total: page == 1,
+    const searchRequest = eapiRequest('/api/cloudsearch/pc', {
+      s: str,
+      type: 1, // 1: 单曲, 10: 专辑, 100: 歌手, 1000: 歌单, 1002: 用户, 1004: MV, 1006: 歌词, 1009: 电台, 1014: 视频
       limit,
+      total: page == 1,
+      offset: limit * (page - 1),
     })
     return searchRequest.promise.then(({ body }) => body)
   },
@@ -39,7 +30,9 @@ export default {
     // console.log(rawList)
     if (!rawList) return []
     return rawList.map(item => {
-      item = item.baseInfo.simpleSongData
+      // 兼容新旧两种云搜索响应结构
+      item = item.baseInfo?.simpleSongData ?? item
+      if (!item?.ar || !item?.al || !item?.privilege) return null
 
       const types = []
       const _types = {}
@@ -90,7 +83,7 @@ export default {
         _types,
         typeUrl: {},
       }
-    })
+    }).filter(Boolean)
   },
   search(str, page = 1, limit, retryNum = 0) {
     if (++retryNum > 3) return Promise.reject(new Error('try max num'))
@@ -98,12 +91,14 @@ export default {
     return this.musicSearch(str, page, limit).then(result => {
       // console.log(result)
       if (!result || result.code !== 200) return this.search(str, page, limit, retryNum)
-      let list = this.handleResult(result.data.resources || [])
+      const data = result.result ?? result.data
+      if (!data) return this.search(str, page, limit, retryNum)
+      let list = this.handleResult(data.songs || data.resources || [])
       // console.log(list)
 
       if (list == null) return this.search(str, page, limit, retryNum)
 
-      this.total = result.data.totalCount || 0
+      this.total = data.songCount || data.totalCount || 0
       this.page = page
       // A08-012：上游原样用实例默认 this.limit 做分母，忽略本次传入的 limit ——
       // 调用方传 20 条/页时实际按 30 估算，页数偏少，后面的页永远翻不到。
