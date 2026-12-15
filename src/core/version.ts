@@ -46,8 +46,14 @@ export const hideModal = (componentId: string) => {
   void Navigation.dismissOverlay(componentId)
 }
 
-export const checkUpdate = async() => {
-  versionActions.setVersionInfo({ status: 'checking' })
+interface CheckUpdateOptions {
+  showModal?: boolean
+}
+
+let pendingCheck: Promise<InitState['versionInfo']> | null = null
+
+const fetchVersionInfo = async(): Promise<InitState['versionInfo']> => {
+  versionActions.setVersionInfo({ status: 'checking', isLatest: false, isUnknown: false })
   let versionInfo: InitState['versionInfo'] = { ...versionState.versionInfo }
   try {
     // 总超时兜底：30 秒内未完成视为失败，避免网络异常时无限卡在"检查更新中"
@@ -81,19 +87,41 @@ export const checkUpdate = async() => {
   }
 
   versionActions.setVersionInfo(versionInfo)
+  return versionInfo
+}
 
-  if (!versionInfo.isLatest) {
+export const checkUpdate = async({ showModal: shouldShowModal = true }: CheckUpdateOptions = {}) => {
+  if (!pendingCheck) {
+    pendingCheck = fetchVersionInfo().finally(() => {
+      pendingCheck = null
+    })
+  }
+  const versionInfo = await pendingCheck
+
+  if (shouldShowModal && !versionInfo.isLatest) {
     if (versionInfo.isUnknown) {
       const time = await getIgnoreVersionFailTipTime()
-      if (Date.now() - time < 7 * 86400000) return
+      if (Date.now() - time < 7 * 86400000) return versionInfo
       saveIgnoreVersionFailTipTime(Date.now())
       toast(global.i18n.t('version_tip_unknown'))
-    } else if (versionInfo.newVersion.version != await getIgnoreVersion()) {
+    } else if (versionInfo.newVersion && versionInfo.newVersion.version != await getIgnoreVersion()) {
       showModal()
     }
   }
+  return versionInfo
   // console.log(compareVer(process.versions.app, versionInfo.version))
   // console.log(process.versions.app, versionInfo.version)
+}
+
+export const refreshVersionInfo = () => {
+  const { status } = versionState.versionInfo
+  if (status === 'downloading' || status === 'downloaded') return
+  void checkUpdate({ showModal: false })
+}
+
+export const openVersionModal = () => {
+  showModal()
+  refreshVersionInfo()
 }
 
 export const downloadUpdate = () => {
