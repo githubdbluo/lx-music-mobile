@@ -133,6 +133,10 @@ export const initSetting = async() => {
     if (compareVer(setting.version, '2.4') < 0) {
       if (setting['common.sourceUpdateLastCheckAt'] == null) setting['common.sourceUpdateLastCheckAt'] = 0
     }
+    // v2.6 迁移：播放与下载默认音质改为 128k，旧版默认的 flac 一并迁移
+    if (compareVer(setting.version, '2.6') < 0 && setting['player.playQuality'] === 'flac') {
+      setting['player.playQuality'] = '128k'
+    }
   }
 
   const updatedSetting = updateSetting(setting, true)

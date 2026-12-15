@@ -7,6 +7,7 @@ import { createStyle } from '@/utils/tools'
 import { useTheme } from '@/store/theme/hook'
 import { getAvailableQualitys } from '@/core/music/utils'
 import { useI18n } from '@/lang'
+import settingState from '@/store/setting/state'
 
 export const QUALITY_NAMES: Record<string, string> = {
   flac24bit: 'quality_flac24bit',
@@ -31,15 +32,20 @@ export default forwardRef<QualitySelectType, Props>(({ onConfirm }, ref) => {
   const [visible, setVisible] = useState(false)
   const popupRef = useRef<PopupType>(null)
   const musicInfoRef = useRef<LX.Music.MusicInfoOnline | null>(null)
-  const [quality, setQuality] = useState<LX.Quality>('flac24bit')
+  const [quality, setQuality] = useState<LX.Quality>('128k')
 
   useImperativeHandle(ref, () => ({
     show(musicInfo) {
       musicInfoRef.current = musicInfo
       // 获取当前歌曲实际支持的音质列表（自定义源按源 qualityList，内置源按 _qualitys）
       const available = getAvailableQualitys(musicInfo)
-      // 默认选最高的可用音质
-      setQuality(available[0] || '128k')
+      // 默认沿用播放音质设置；当前歌曲不支持该档时，优先回退到 128k
+      const preferred = settingState.setting['player.playQuality']
+      let defaultQuality = preferred
+      if (!available.includes(defaultQuality)) {
+        defaultQuality = available.includes('128k') ? '128k' : available[0] || '128k'
+      }
+      setQuality(defaultQuality)
       setVisible(true)
       requestAnimationFrame(() => {
         popupRef.current?.setVisible(true)

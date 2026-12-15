@@ -1,5 +1,5 @@
 const defaultSetting: LX.AppSetting = {
-  version: '2.5',
+  version: '2.6',
   'common.isAutoTheme': false,
   'common.langId': null,
   'common.apiSource': '',
@@ -20,7 +20,7 @@ const defaultSetting: LX.AppSetting = {
   'player.startupAutoPlay': false,
   'player.startupPushPlayDetailScreen': false,
   'player.togglePlayMethod': 'listLoop',
-  'player.playQuality': 'flac', // 默认由 flac24bit 改为 flac——实测 20 个源无任何 flac24bit 能力，请求该档会得到空链，且降档链最多 3 档会把 128k 兜底挤掉
+  'player.playQuality': '128k', // 播放与下载默认使用 128k，降低流量和音源失败率
   'player.isSavePlayTime': true, // 默认记住播放进度
   'player.volume': 1,
   // 新增键（不是改旧键默认值），老用户本地缺这两个键时直接用默认值，不需要走设置迁移
