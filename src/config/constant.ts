@@ -151,8 +151,9 @@ export const DEFAULT_SETTING = {
   },
 
   search: {
+    version: 1,
     temp_source: 'kw' as LX.OnlineSource,
-    source: 'all' as LX.OnlineSource | 'all',
+    source: 'kw' as LX.OnlineSource | 'all',
     artistSource: 'all' as ArtistSource,
     type: 'music' as SearchType,
   },

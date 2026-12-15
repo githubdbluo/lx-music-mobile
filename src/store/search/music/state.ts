@@ -6,7 +6,6 @@ export declare interface ListInfo {
   page: number
   maxPage: number
   limit: number
-  key: string | null
 }
 
 interface ListInfos extends Partial<Record<LX.OnlineSource, ListInfo>> {
@@ -34,7 +33,6 @@ const state: InitState = {
       limit: 30,
       total: 0,
       list: [],
-      key: null,
     },
   },
   maxPages: {},
@@ -49,7 +47,6 @@ for (const source of music.searchSources) {
     limit: 30,
     total: 0,
     list: [],
-    key: '',
   }
   state.maxPages[source.id as LX.OnlineSource] = 0
 }

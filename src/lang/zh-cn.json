@@ -752,7 +752,6 @@
   "dl_queue_running": "下载中 {count}",
   "dl_queue_failed": "失败 {count}",
   "dl_quality_select_title": "选择下载音质",
-  "dl_quality_select_tip": "默认下载最高音质，源不支持时将自动使用可用音质",
   "list_download_selected": "下载选中",
   "list_batch_download": "批量下载",
   "list_action_download": "下载",

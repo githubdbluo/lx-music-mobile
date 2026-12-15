@@ -3,8 +3,16 @@ apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
 import com.android.build.OutputFile
+import com.facebook.react.tasks.BundleHermesCTask
 import groovy.json.JsonSlurper
 import org.apache.tools.ant.taskdefs.condition.Os
+
+// React Native's bundle task tracks JS and TS sources but omits imported JSON translations.
+tasks.withType(BundleHermesCTask).configureEach {
+    inputs.files(fileTree("../../src/lang") { include "**/*.json" })
+        .withPropertyName("translationFiles")
+        .withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
+}
 
 /**
  * This is the configuration block to customize your React Native Android app.

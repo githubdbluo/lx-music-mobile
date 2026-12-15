@@ -43,7 +43,9 @@ export default () => {
   const actualPlatform = resolvePlayPlatform(playSource, src as string | undefined)
   const platformKey = getPlatformNameKey(actualPlatform)
   const platformName = resolvePlatformName(actualPlatform, platformKey ? t(platformKey) : '')
-  const sourceLabel = buildSourceLabel(platformName, playSource?.name, playSource?.fragment === true)
+  const originKey = getPlatformNameKey(src)
+  const deliveryLabel = buildSourceLabel(platformName, playSource?.name, playSource?.fragment === true)
+  const sourceLabel = originKey && src !== actualPlatform ? `${t(originKey)} → ${deliveryLabel}` : deliveryLabel
   // console.log('render playInfo')
 
   return (

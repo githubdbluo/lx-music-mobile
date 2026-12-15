@@ -3,6 +3,8 @@ import searchMusicActions, { type SearchResult } from '@/store/search/music/acti
 import musicSdk from '@/utils/musicSdk'
 import { logger, toLogText } from '@/utils/logger'
 
+const pendingSearches = new Map<Source, symbol>()
+
 export const setSource: typeof searchMusicActions['setSource'] = (source) => {
   searchMusicActions.setSource(source)
 }
@@ -24,9 +26,9 @@ export const search = async(text: string, page: number, sourceId: Source): Promi
   const listInfo = searchMusicState.listInfos[sourceId]
   if (!listInfo) return []
   if (!text) return []
-  const key = `${page}__${text}`
+  const request = Symbol('music search')
+  pendingSearches.set(sourceId, request)
   if (sourceId == 'all') {
-    listInfo.key = key
     let task = []
     for (const source of searchMusicState.sources) {
       if (source == 'all') continue
@@ -42,19 +44,17 @@ export const search = async(text: string, page: number, sourceId: Source): Promi
       }))
     }
     return Promise.all(task).then((results: SearchResult[]) => {
-      if (key != listInfo.key) return []
+      if (pendingSearches.get(sourceId) !== request) return []
       setSearchText(text)
       setSource(sourceId)
       return setListInfo(results, page, text)
     })
   } else {
-    if (listInfo?.key == key && listInfo?.list.length) return listInfo?.list
-    listInfo.key = key
     return (musicSdk[sourceId]?.musicSearch.search(text, page, listInfo.limit).then((data: SearchResult) => {
-      if (key != listInfo.key) return []
+      if (pendingSearches.get(sourceId) !== request) return []
       return setListInfo(data, page, text)
     }) ?? Promise.reject(new Error('source not found: ' + sourceId))).catch((err: any) => {
-      if (listInfo.list.length && page == 1) clearListInfo(sourceId)
+      if (pendingSearches.get(sourceId) === request && page === 1) clearListInfo(sourceId)
       throw err
     })
   }

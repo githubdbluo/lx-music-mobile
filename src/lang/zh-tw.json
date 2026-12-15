@@ -751,7 +751,6 @@
   "dl_queue_running": "下載中 {count}",
   "dl_queue_failed": "失敗 {count}",
   "dl_quality_select_title": "選擇下載音質",
-  "dl_quality_select_tip": "預設下載最高音質，音源不支援時將自動使用可用音質",
   "list_download_selected": "下載已選",
   "list_batch_download": "批量下載",
   "list_action_download": "下載",

@@ -75,7 +75,6 @@ export default forwardRef<QualitySelectType, Props>(({ onConfirm }, ref) => {
             closeBtn
           >
             <View style={styles.content}>
-              <Text size={13} color={theme['c-font-label']} style={styles.tip}>{t('dl_quality_select_tip')}</Text>
               {
                 // 只显示当前歌曲实际支持的音质（完整音质列表）
                 (() => {
@@ -134,10 +133,6 @@ const styles = createStyle({
     paddingRight: 15,
     paddingTop: 10,
     paddingBottom: 15,
-  },
-  tip: {
-    marginBottom: 8,
-    lineHeight: 18,
   },
   item: {
     flexDirection: 'row',

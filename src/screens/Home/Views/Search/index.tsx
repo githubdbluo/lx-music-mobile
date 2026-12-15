@@ -32,6 +32,7 @@ export default () => {
   const layoutHeightRef = useRef<number>(0)
   const searchInfo = useRef<SearchInfo>({ temp_source: 'kw', source: 'kw', searchType: 'music', librarySource: 'kw', artistSource: 'all' })
   const timeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const inputText = useRef(searchState.searchText)
 
   const setSearchMode = (type: SearchType) => {
     const info = searchInfo.current
@@ -79,9 +80,10 @@ export default () => {
       searchInfo.current.librarySource = source
       void saveSearchSetting({ source })
     }
-    listRef.current?.loadList(searchState.searchText, source, searchInfo.current.searchType)
+    handleSearch(inputText.current)
   }
   const handleTipSearch: HeaderBarProps['onTipSearch'] = (text) => {
+    inputText.current = text
     if (searchInfo.current.searchType === 'artist') return
     // A04-014：上游原样把这个 setTimeout 的句柄直接丢弃，handleHideTipList 只清
     // handleShowTipList 存下的那个 —— 输入后 500ms 内提交/失焦时，延时回调仍会执行
@@ -102,6 +104,7 @@ export default () => {
   const handleSearch: HeaderBarProps['onSearch'] = (text) => {
     handleHideTipList()
     text = text.trim()
+    inputText.current = text
     setSearchText(text)
     headerBarRef.current?.setText(text)
     headerBarRef.current?.blur()

@@ -751,7 +751,6 @@
   "dl_queue_running": "{count} downloading",
   "dl_queue_failed": "{count} failed",
   "dl_quality_select_title": "Choose download quality",
-  "dl_quality_select_tip": "Downloads the highest quality by default; falls back to an available quality if the source does not support it",
   "list_download_selected": "Download selected",
   "list_batch_download": "Batch download",
   "list_action_download": "Download",

@@ -238,8 +238,16 @@ export const getOpenStoragePath = async() => {
 }
 
 export const getSearchSetting = async() => {
-  // eslint-disable-next-line require-atomic-updates
-  searchSetting ??= await getData(searchSettingKey) ?? { ...DEFAULT_SETTING.search }
+  if (!searchSetting) {
+    const saved = await getData<Partial<typeof DEFAULT_SETTING.search>>(searchSettingKey)
+    const defaults = DEFAULT_SETTING.search
+    // eslint-disable-next-line require-atomic-updates
+    searchSetting ??= { ...defaults, ...saved, version: defaults.version }
+    if (saved && saved.version !== defaults.version && searchSetting.source === 'all') {
+      searchSetting.source = defaults.source
+      saveSearchSettingThrottle()
+    }
+  }
   return { ...searchSetting }
 }
 export const saveSearchSetting = async(setting: Partial<typeof DEFAULT_SETTING['search']>) => {

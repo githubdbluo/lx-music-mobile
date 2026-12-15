@@ -6,7 +6,7 @@ import Text from '@/components/common/Text'
 import { scaleSizeH } from '@/utils/pixelRatio'
 import musicSdk from '@/utils/musicSdk'
 import searchState, { type InitState as SearchState } from '@/store/search/state'
-import { setSearchText, setTipList, setTipListInfo } from '@/core/search/search'
+import { setTipList, setTipListInfo } from '@/core/search/search'
 import { debounce } from '@/utils'
 
 export const ITEM_HEIGHT = scaleSizeH(36)
@@ -44,7 +44,6 @@ export default forwardRef<TipListType, TipListProps>(({ onSearch }, ref) => {
 
   const handleSearch = (keyword: string, height: number) => {
     searchTipListRef.current?.setHeight(height)
-    setSearchText(keyword)
     if (keyword) {
       setTipListInfo(keyword, searchState.temp_source)
       debounceTipSearch(keyword, searchState.temp_source, (list) => {
