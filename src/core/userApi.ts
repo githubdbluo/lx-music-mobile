@@ -3,18 +3,24 @@ import { addUserApi, getUserApiScript, updateUserApi, removeUserApi as removeUse
 import { destroy, loadScript } from '@/utils/nativeModules/userApi'
 import { log as writeLog } from '@/utils/log'
 import { getData, removeData } from '@/plugins/storage'
-import { BACKUP_SOURCE_STORAGE_KEYS, BUILTIN_SOURCE_STORAGE_KEYS } from '@/core/init/userApi/builtinSource'
+import { BACKUP_SOURCE_STORAGE_KEYS, BUILTIN_SOURCE_NAME, BUILTIN_SOURCE_STORAGE_KEYS } from '@/core/init/userApi/builtinSource'
 import { logger, toLogText } from '@/utils/logger'
 
+// 仅降级豆包的复核超期提示。加载时处理也适用于手机上已导入的脚本。
+const reviewExpiryError = /^(\s*)errors\.push\((`\$\{owner\}: reviewAt \$\{reviewAt\} \\u5DF2\\u8D85\\u590D\\u6838\\u7A97\\u53E3 \$\{days\} \\u5929\\uFF0C\\u9700\\u590D\\u6838\\u6216\\u663E\\u5F0F\\u987A\\u5EF6`)\);$/m
 
-export const setUserApi = async(apiId: string) => {
+export const setUserApi = async(apiId: string, isCurrent = () => true) => {
   global.lx.qualityList = {}
   setUserApiStatus(false, 'initing')
 
   const target = state.list.find(api => api.id === apiId)
   if (!target) throw new Error('api not found')
   const script = await getUserApiScript(target.id)
-  loadScript({ ...target, script })
+  if (!isCurrent()) return
+  loadScript({
+    ...target,
+    script: target.name === BUILTIN_SOURCE_NAME ? script.replace(reviewExpiryError, '$1console.warn($2);') : script,
+  })
 }
 
 export const destroyUserApi = () => {

@@ -1,6 +1,7 @@
 import { AppState } from 'react-native'
 import { type InitParams, onScriptAction, sendAction, type ResponseParams, type UpdateInfoParams, type RequestParams } from '@/utils/nativeModules/userApi'
 import { log, overwriteUserApi, setUserApiList, setUserApiStatus } from '@/core/userApi'
+import { completeApiSourceInit } from '@/core/apiSource'
 import settingState from '@/store/setting/state'
 import BackgroundTimer from 'react-native-background-timer'
 import RNFS from 'react-native-fs'
@@ -145,8 +146,8 @@ export default async(setting: LX.AppSetting) => {
   }
   const handleStateChange = ({ status, errorMessage, info }: InitParams) => {
     // console.log(status, message, info)
-    setUserApiStatus(status, errorMessage)
     if (!info || info.id !== settingState.setting['common.apiSource']) return
+    setUserApiStatus(status, errorMessage)
     stopRecovery?.()
     stopRecovery = undefined
     if (status) {
@@ -538,16 +539,14 @@ export default async(setting: LX.AppSetting) => {
           })
         }
       }
-    } else {
-      if (errorMessage) {
-        void tipDialog({
-          message: `${global.i18n.t('user_api__init_failed_alert', { name: info.name })}\n${errorMessage}`,
-          // selection: true,
-          btnText: global.i18n.t('ok'),
-        })
-      }
     }
-    if (!global.lx.apiInitPromise[1]) global.lx.apiInitPromise[2](status)
+    const completed = completeApiSourceInit(info.id, status, errorMessage)
+    if (completed && !status && errorMessage) {
+      void tipDialog({
+        message: `${global.i18n.t('user_api__init_failed_alert', { name: info.name })}\n${errorMessage}`,
+        btnText: global.i18n.t('ok'),
+      })
+    }
   }
   const showUpdateAlert = ({ name, log, updateUrl }: UpdateInfoParams) => {
     if (updateUrl) {
@@ -831,4 +830,6 @@ export default async(setting: LX.AppSetting) => {
     }
   }
   setUserApiList(userApiList)
+  const backupId = await getData<string>(backupSourceIdKey)
+  return backupId && userApiList.some(api => api.id === backupId) ? [backupId] : []
 }

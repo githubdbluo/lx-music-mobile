@@ -71,10 +71,10 @@ export default async() => {
     logger.warn('App', `音源配置注入失败：${(e as Error)?.message ?? e}`)
   }
 
-  await initUserApi(setting)
+  const backupSourceIds = await initUserApi(setting)
   bootLog('User Api inited.')
 
-  void setApiSource(setting['common.apiSource'])
+  void setApiSource(setting['common.apiSource'], backupSourceIds)
   bootLog('Api inited.')
 
   registerPlaybackService()
